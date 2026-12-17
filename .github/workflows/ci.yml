@@ -56,6 +56,24 @@ concurrency:
 # than a leak being closed.  zizmor's `artipacked` audit flags the default;
 # tests/test_checkout_credentials.py holds every workflow's checkouts to it.
 
+# ── About `version: latest-known` + `require-checksums: true` on every setup-uv ─
+#
+# Left unset, setup-uv installs the newest uv it can find ("Could not determine
+# uv version from uv.toml or pyproject.toml. Falling back to latest.").  When
+# that release is newer than the checksum table bundled in the action, the
+# archive is verified against the checksum published in the same version
+# manifest the version came from -- fetched at run time, by default from
+# Astral's mirror, the host that also serves the archive.  One compromised
+# channel could then serve a tampered archive together with a matching checksum.
+#
+# `latest-known` picks the newest uv whose checksum setup-uv itself bundles, and
+# `require-checksums: true` refuses any archive whose checksum is not bundled
+# (or given through `checksum:`).  The action is pinned by commit SHA, so the
+# trust root becomes code this repository reviewed when it took the pin.  The
+# price is that uv advances only when setup-uv is bumped: weekly, through
+# Dependabot's `actions` group.  tests/test_setup_uv_checksums.py holds every
+# setup-uv step to both inputs.
+
 jobs:
   lint:
     name: Lint & type-check
@@ -69,6 +87,8 @@ jobs:
         with:
           cache-dependency-glob: uv.lock
           prune-cache: true
+          version: latest-known
+          require-checksums: true
           # Named, not inherited: left unset, uv takes the runner image's
           # python3 -- 3.12 on Ubuntu 24.04, 3.14 on 26.04 -- and the
           # interpreter decides which installed packages mypy can see.  See
@@ -113,6 +133,8 @@ jobs:
         with:
           cache-dependency-glob: uv.lock
           prune-cache: true
+          version: latest-known
+          require-checksums: true
           # Named for the same reason as Lint & type-check's: the amaranth and
           # litex parsers exec upstream board files, so a re-sync should not
           # change interpreter when the runner image does.
@@ -141,6 +163,8 @@ jobs:
         with:
           cache-dependency-glob: uv.lock
           prune-cache: true
+          version: latest-known
+          require-checksums: true
           python-version: ${{ matrix.python-version }}
       - run: uv sync --group dev
       - name: Run tests (no GHDL/NVC)
@@ -168,6 +192,8 @@ jobs:
         with:
           cache-dependency-glob: uv.lock
           prune-cache: true
+          version: latest-known
+          require-checksums: true
           python-version: "3.12"
       - run: uv sync --group dev
       - name: Cache GHDL mcode install
@@ -218,6 +244,8 @@ jobs:
         with:
           cache-dependency-glob: uv.lock
           prune-cache: true
+          version: latest-known
+          require-checksums: true
           python-version: "3.12"
       - run: uv sync --group dev
       # NVC floats on purpose -- it is the one simulator here that is not
@@ -274,6 +302,8 @@ jobs:
         with:
           cache-dependency-glob: uv.lock
           prune-cache: true
+          version: latest-known
+          require-checksums: true
           python-version: "3.12"
       - run: uv sync --group dev
       - name: Install GNAT 13 runtime (ghdl1-llvm needs libgnat-13.so)
@@ -342,6 +372,8 @@ jobs:
         with:
           cache-dependency-glob: uv.lock
           prune-cache: true
+          version: latest-known
+          require-checksums: true
           python-version: "3.12"
       - run: uv sync --group dev
       - name: Cache GHDL ${{ matrix.backend.name }} install
@@ -387,6 +419,8 @@ jobs:
         with:
           cache-dependency-glob: uv.lock
           prune-cache: true
+          version: latest-known
+          require-checksums: true
           python-version: "3.12"
       - run: uv sync --group dev
       # NVC is a homebrew-core formula with an Apple-Silicon bottle, so this is
@@ -431,6 +465,8 @@ jobs:
         with:
           cache-dependency-glob: uv.lock
           prune-cache: true
+          version: latest-known
+          require-checksums: true
           python-version: "3.12"
       - run: uv sync --group dev
       - name: Cache GHDL install
