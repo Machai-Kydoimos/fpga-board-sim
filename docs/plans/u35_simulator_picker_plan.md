@@ -7,6 +7,7 @@ machine — do not relitigate them. If the code has drifted from what this plan
 asserts, re-grep and adapt the mechanics, not the decisions.
 
 - **Card:** U35 in `docs/improvement_roadmap.md` (Tier 2).
+
 - **Why & evidence:** the GHDL backend A/B (2026-07-17/18, PRs #262/#263/#264)
   proved three GHDL backends + NVC all work with the app and differ enough to
   matter. Honest rates (10 s `--benchmark --no-ui`, Ryzen AI 9 HX 370):
