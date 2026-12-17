@@ -163,14 +163,17 @@ written. Highest correctness-per-minute in the plan.
    see build notes); remaining Stage-5 ideas (third core, customasm) parked as roadmap P8 /
    this plan. Also update the `- **Stage 5 (later)**` bullet (grep `Stage 5 (later)`) to
    reflect done vs parked.
+
 2. **(F2)** Fix `.asm` → `.s` for the 6502 firmware reference in two places:
    `docs/embedded_core_system_guide.md` (grep `mx65_walking_counter_7seg.asm`, §7) and
    `docs/embedded_core_system_plan.md` (same grep, the "Firmware:" line). Do **not** change Z80
    `.asm` references — those are correct.
+
 3. **(F3)** `sim/test_cpu_walking.py` module docstring: state it is the **shared behavioral suite
    run by every embedded-core design** (both cores, all six systems — polled, simple-IRQ, IM 2,
    port-IO, capstone), that the firmware for each replicates `hdl/walking_counter_7seg.vhd`, and
    keep the existing tick-timing paragraph unchanged.
+
 4. **(F4)** `.gitattributes` — append (with a one-line comment):
 
    ```gitattributes
@@ -184,10 +187,12 @@ written. Highest correctness-per-minute in the plan.
    the LED goes dark (7-seg odometer unaffected). All 7-seg boards satisfy this; the note matters
    because any design can be run on any of the 278 boards. (Firmware clamp itself is **parked** —
    see Parked section — because it would modify existing `.bin`s, violating invariant 1.)
+
 6. **(F6, doc half)** Guide §4.6 (adapter-variants table) or §10: one sentence — T80
    `irq_mode="simple"` (Z80 IM 1) is generator-supported (base adapter + fixed-vector controller,
    same emitter branch the mx65 IRQ design exercises) but has **no committed design or test**;
    treat as declared-but-unexercised. (Committed IM 1 design is parked.)
+
 7. **(F7, F29, F30)** `docs/improvement_roadmap.md` — one consolidated roadmap-editing pass:
    - **P8 card** (grep `**P8**`), append to the Notes cell: (a) build NEORV32 as **"normalized bus
      v2 first"** — define a handshaked, width-parameterized bus (valid/ready + byte enables) and
@@ -388,12 +393,15 @@ refactor keeps that refactor purely byte-identical.
    and have `emitter.emit()` supply `ASM_TOOLCHAIN`/`ASM_EXT` from the Phase-1 plugin fields.
    For mx65 the rendered text is character-identical to today (`ca65 + ld65` + `.s`), so the two
    mx65 designs must **not** change; the four T80 designs change exactly this one comment line.
+
 2. **(F19)** `systems/mx65_irq_counter_7seg.toml` — in `description`, replace the clause
    `the ISR runs once per tick -- acknowledging it by reading $E010 -- and does the same work as
    the polled design` with wording equivalent to: *the ISR reads IFR (`$E012`) to see which source
    fired — the timer tick or an input change — acknowledges it with a write-1-to-clear, and does
    the same work as the polled design*. Keep the rest of the description intact.
+
 3. Regenerate: `uv run python scripts/regen_embedded_cores.py --write`.
+
 4. Grep-assert cleanliness: no `ca65` string remains in any `hdl/t80_*.vhd`; no
    `reading $E010` remains anywhere.
 
@@ -503,15 +511,18 @@ describe the final tooling (short-form CLI, regen script, fragments) exactly onc
    Check `firmware/mx65.cfg` first and mirror its required segments (the listing already provides
    CODE/RODATA/VECTORS). Assemble with the exact commands from the README and commit the `.bin`
    (a new `.bin` — invariant 1 intact).
+
 2. **`systems/mx65_hello_7seg.toml`** — same memory map and generics as the walking spec;
    `description` tells the §7 story (smallest IO-path proof; copy-this-to-start). Generate
    `hdl/mx65_hello_7seg.vhd` with the short-form CLI; commit.
+
 3. **Tests:** golden reproduce test (clone the `test_generator_reproduces_*` pattern); extend the
    ca65 reassembly parametrization with the hello stem; new `sim/test_cpu_hello.py` — after reset
    settles (~50 µs), assert `led == 0x01` and segment digit 0 == `0x3F` with all other digits
    `0x00`, then sample again ~20 µs later and assert unchanged (it is static). One NVC + one GHDL
    integration wrapper cloned from `test_mx65_walking_runs_nvc`/`_ghdl` with a **short**
    `--stop-time` (static design; keep CI cheap).
+
 4. **(F22) README.md:**
    - Designs sentence (grep `ready-to-run designs`): add the embedded-core family — six generated
      CPU systems (6502 + Z80) plus `mx65_hello_7seg.vhd`.
@@ -525,6 +536,7 @@ describe the final tooling (short-form CLI, regen script, fragments) exactly onc
      `mx65_*.vhd` / `t80_*.vhd` (generated embedded-core systems — see guide), and rows for
      `scripts/gen_embedded_core.py`, `scripts/regen_embedded_cores.py`,
      `scripts/embedded_core/`, and top-level `systems/` and `firmware/` (all currently missing).
+
 5. **(F23) Rewrite `firmware/README.md`:** table of **all** firmware files (both cores + hello);
    two toolchain sections with exact, tested commands — ca65/ld65 (as today) and the pinned z80asm
    command from Phase 1, with the version/flavor note (z88dk's assembler; Fedora `z88dk` package,
@@ -533,6 +545,7 @@ describe the final tooling (short-form CLI, regen script, fragments) exactly onc
    paste-the-aggregate flow; `rom_to_vhdl.py` is an internal helper the generator calls); keep and
    restate the `.bin`-is-source-of-truth policy and point at the reassembly/golden tests as the
    drift guards.
+
 6. **(F24) Guide:** add a short "Quickstart — your first change" box right after §1 (five steps:
    run an existing design; open `firmware/mx65_hello_7seg.s`; change the glyph/LED; assemble +
    `regen --write`; rerun and watch it change). Add a **toolflow** ASCII diagram (in §3 or §10)
@@ -545,6 +558,7 @@ describe the final tooling (short-form CLI, regen script, fragments) exactly onc
    ```
 
    Point §7's "smallest thing" paragraph at the now-committed hello files.
+
 7. **CLAUDE.md:** hello rows (firmware + design already covered by the existing family row —
    extend wording to mention hello as the on-ramp).
 
@@ -584,7 +598,9 @@ size-independence requirement into a permanently-tested, committed artifact.
    byte-identical** (goldens prove it).
 3. **LFSR fragments** (`templates/fragments/lfsr_*.vhd.frag`), spliced when `"lfsr"` is listed:
    - signals: `signal lfsr_reg : std_logic_vector(7 downto 0) := x"A5";  -- nonzero seed`
+
    - read arm: `when x"08"  => rdata <= lfsr_reg;`
+
    - logic (own clocked process; free-running, maximal-length x^8+x^6+x^5+x^4+1):
 
      ```vhdl

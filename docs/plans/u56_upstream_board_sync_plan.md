@@ -1210,14 +1210,17 @@ It comes before the bump because the bump creates the first real orphans (the fi
     multiplexed resources show it only in upstream's own words, so `litex_parser._MULTIPLEXED`
     cites them. Split parts number after the labels already in use, and `RoleEntry.split` keeps
     them out of bank selection.
+
   - D-2 found more than B.3: `user_dip` (28 resources on `trellisboard`, `xilinx_zcu102`,
     `xilinx_zcu104`, `xilinx_zcu216`) matched no rule, so those DIP switches were silently dropped.
     "dip" → switch picks them up.
+
   - Re-sync: 31 boards change (the 16 of B.3, 12 multi-pin with the LiteX Versa in both, and the 4
     `user_dip` boards); 8 unsupported shapes on 7 boards are ledger warnings only. Impact matrix: no
     design outcome changes; generics within B.8 (`NUM_LEDS` ≤ 32, `NUM_SWITCHES` ≤ 18); per-bank
     rows change only on the 20 DIP boards: each moved bank is identical (name, width, polarity),
     the button bank falls to the real buttons, and the 4 `user_dip` boards gain a switch bank.
+
   - Found on the contact sheet: split banks' labels ("ALNUM_LED0".."ALNUM_LED14") printed over each
     other. A bank of two or more LEDs whose labels are wider than its pitch now labels each LED
     with its number, under the bank's own label (hover keeps the full name): 8 boards, the 5

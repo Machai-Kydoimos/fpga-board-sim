@@ -402,6 +402,7 @@ a bug.
   Do not touch `test_cpu_walking` matches (a different thing). Update the as-built capture
   commands in `embedded_core_system_plan.md` and guide §11's "Headless GIF" bullet to the new
   commands (variant build + new flags + new filenames).
+
 - README embedded-CPU section: swap the image to `mx65_walking_counter_demo.gif`, write alt
   text describing the storyboard, and add an italic caption mirroring the hero GIF's — the
   links below are README-relative, paste as-is:
@@ -420,14 +421,19 @@ a bug.
 
 - README hero-GIF caption/alt: extend with the new ending ("…and finally the inputs are
   restored so the loop plays seamlessly").
+
 - Guide "Generic sizing" table: renamed GIF paths; add below the table the agreed Z80 sentence
   ("The four `t80_*` builds are not shown: they drive the board identically to these mx65
   captures — that sameness is the point"), with "§12" linked via the PR 2 anchor table, plus a
   pointer to the README's interactive capture.
+
 - Guide §13 (dice worked example): embed `assets/mx65_dice_7seg.gif` with a one-line caption.
+
 - Guide Quickstart (or §7's hello walkthrough): embed `assets/mx65_hello_7seg.png`.
+
 - README "Project Structure" `scripts/` block: add the missing `capture_demo.py` and
   `capture_selector.py` lines (they are referenced at README:9/15 but absent from the tree).
+
 - CONTRIBUTING.md: new short subsection "Regenerating the documentation assets" with the
   command table above (no such procedure exists anywhere today).
 
