@@ -130,6 +130,7 @@ landing in the same PR.
 
   This needs the maker on the near-miss path: `check_vhdl_contract` already holds the
   `_ConventionAttempt` — pass `attempt` (which has `.maker`) into the message helper.
+
 - Rewrite the stale **B2 comment block** above the matcher (sim_bridge.py:723–736,
   "B2 only *detects* … does not yet accept it") and the stale paragraph in
   `check_vhdl_contract`'s docstring (sim_bridge.py:1095–1099, "``ok`` stays False —

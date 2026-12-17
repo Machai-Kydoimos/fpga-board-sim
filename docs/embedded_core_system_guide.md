@@ -435,20 +435,26 @@ the algorithm, not final opcodes.
   ```
 
 - **Query config for board-independence:** `LDA $E004 → N_LEDS`, `LDA $E005 → N_SEGS` at boot.
+
 - **Button edge-detection** (software rising edge): read `$E002`, compare bit0 against the stored
   `PREVBTN`; on a 0→1 transition toggle `FWD` and `CNT_UP`; then store the new value in `PREVBTN`.
   Buttons are sampled **once per tick** (not every clock like the reference RTL), so a press must be
   held ≥ 1 tick to register — fine for a human, but automated tests must hold `btn` across a tick.
+
 - **Bounce state machine:** advance `POS`; at `0` or `N_LEDS-1` flip `FWD`. Assumes
   **`NUM_LEDS ≥ 2`** — on a 1-LED board this underflows and the LED goes dark (the 7-seg odometer is
   unaffected); every 7-seg board satisfies this, but since any design can run on any of the 278
   boards, a 1-LED non-7-seg board is a known gap, not a guarantee.
+
 - **BCD ripple** (decimal odometer): increment digit 0; on `>9` set 0 and carry into the next
   digit across `N_SEGS`; decrement mirrors with borrow (`<0` → 9). Wrap is natural.
+
 - **Render digits via ROM LUT:** `LDX BCD[i]; LDA DECLUT,X; STA $E030,Y` (`DECLUT` = the ten
   glyph bytes from `walking_counter_7seg.vhd`). **One-hot LED:** compute `1<<POS` → `$E020`
   (+`$E021` if `N_LEDS>8`).
+
 - **Lamp-test:** if `btn(1)` set, write `$FF` to all digit regs and all LED bits.
+
 - **Switch speed:** popcount `sw` (= `P`), set `SKIP = max(1, SKIP_BASE >> P)` (e.g. `SKIP_BASE=8`)
   and treat only every `SKIP`-th tick as a step, so **each active switch halves `SKIP` and doubles
   the rate** — matching `walking_counter_7seg.vhd`'s `idx := base - n`. (The RTL originally

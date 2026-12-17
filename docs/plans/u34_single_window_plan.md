@@ -176,6 +176,7 @@ piece lands unit-tested; PR2 plugs the UI into it.
    - Keep the spike's benchmark free-run + end-of-run stats print.
    - Module docstring: explain it supersedes the in-child UI (link to the
      experiment doc). Note `_SEND_MIN_S`/`_SEND_MAX_S` rationale.
+
 3. **`src/fpga_sim/sim_bridge.py`** — additive only:
 
    ```python
@@ -211,6 +212,7 @@ piece lands unit-tested; PR2 plugs the UI into it.
    (legacy, behavior unchanged) and `start_simulation` call — do NOT
    duplicate the 90 lines. Legacy keeps its own post-run waveform tail
    until PR4; share `finish_waveform` internals where easy.
+
 4. **Tests:**
    - `tests/test_sim_link.py`: host↔client loopback in-process
      (`SimLinkHost` + `connect_from_env` with monkeypatched env), covering:
@@ -221,6 +223,7 @@ piece lands unit-tested; PR2 plugs the UI into it.
      vars present; dropped vars absent; `benchmark_secs` plumbed) with the
      subprocess monkeypatched; `SimChild.stop()` escalation with a
      scripted dummy process.
+
 5. Roadmap edits (`docs/improvement_roadmap.md`):
    - Add the **U34** card (Part 1): single-window simulation, effort L,
      "Done when: no window is created or destroyed between launcher start
@@ -230,6 +233,7 @@ piece lands unit-tested; PR2 plugs the UI into it.
      measurement* (do NOT mark it delivered).
    - **U23** (dirty-flag redraw): re-point "touches `sim/sim_testbench.py`
      draw loop" → the SimulationScreen draw loop (name dependency on U34).
+
 6. CHANGELOG: internal note (new IPC + process-handle layer, no
    user-visible change).
 
@@ -296,16 +300,19 @@ activates only with `FPGA_SIM_SINGLE_WINDOW=1`.
      logic from sim_testbench, but source the data from the passed
      `ConventionMatch` directly (no JSON env round-trip).
    - Theme rule from §0.8 applies throughout.
+
 2. **`src/fpga_sim/ui/sim_panel.py`** — add the remote-stats feed:
    `set_remote(sim_ns_total: int, at_max: bool)` (replaces per-frame
    `update(sim_step_ns)` accumulation in this mode) and let
    `update_timing()` accept the child `timer_pct` for the G zone (see §2
    stats decision). Keep the legacy methods untouched (old path still
    uses them until PR4).
+
 3. **`SimExit`** — add `QUIT = "quit"` where the enum lives today
    (`sim_bridge.py`; relocation to `ui/results.py` happens in PR4).
    `_read_exit_intent` must never produce it (the legacy intent file
    cannot contain "quit" — assert or comment).
+
 4. **`src/fpga_sim/controller.py`** — minimal, flag-gated:
 
    ```python
@@ -322,7 +329,9 @@ activates only with `FPGA_SIM_SINGLE_WINDOW=1`.
    tail does (RELOAD_VHDL revalidates via the existing
    `_revalidate_for_reload()` and loops; QUIT returns `NextScreen.QUIT`,
    whose quit-time session save already happens in `run()`).
+
 5. **`src/fpga_sim/ui/__init__.py`** — export `SimulationScreen`.
+
 6. **Tests:**
    - `tests/test_simulation_screen.py`: headless construction/draw, a fake
      link connection feeding `state` messages → LED/seg applied, QUIT
@@ -341,6 +350,7 @@ activates only with `FPGA_SIM_SINGLE_WINDOW=1`.
      on the handshake, lengthen the hello timeout — don't skip the test.
    - Parametrize one e2e case over ghdl+nvc if NVC present (skip
      otherwise, same guards as `tests/test_nvc.py`).
+
 7. CHANGELOG: "experimental: `FPGA_SIM_SINGLE_WINDOW=1` keeps the launcher
    window during simulation".
 

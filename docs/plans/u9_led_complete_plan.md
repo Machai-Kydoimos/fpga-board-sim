@@ -403,11 +403,14 @@ perf harness and ran them on GHDL-mcode/JIT/LLVM + NVC. Findings that shaped §2
 - **The original §2.2/§2.3 (shared `last_t` + `max(tch,t0)`) is WRONG** — it double-counts a
   currently-ON channel that toggled before a faster sibling, rendering a 60%-duty LED as 100%
   (identical on all four backends). Fixed by per-channel accumulation + `T_on` differencing.
+
 - **Unit, cycles vs ns:** identical for a fixed clock; they diverge only under a *mid-run
   clock-frequency change* (`[-]/[+]`), where cycles give the hardware-faithful ratio (0.667)
   and ns give the sim-timebase artifact (0.5) — rare, transient, EMA-smoothed → ns default.
+
 - `now_ns` decomposition exact at `now = 2.303 s` (no INTEGER overflow); metavalue-clean at
   t=0; acc/tch ports readable from cocotb on all four backends.
+
 - **Perf — overhead % over baseline on real designs (mcode / NVC):**
 
   | design | CYC-CLK | CYC-EVT-PC | FIX-NS-1P | FIX-NS-PC |

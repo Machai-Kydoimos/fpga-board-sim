@@ -6,6 +6,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **All 30 open Dependabot alerts fixed** (5 medium, 25 low) by moving filelock
+  4.2.4 → 4.6.1. filelock is a development dependency that arrives only through
+  pre-commit, via virtualenv and python-discovery. Nothing under `src/` or `sim/`
+  imports it, every pre-commit hook here is `language: system`, so pre-commit never
+  builds an environment that would use it, and a plain `uv sync` has not installed it
+  since 0.23.0. Every advisory also needs a second local account that can write to the
+  lock's directory. 4.6.1 includes three later filelock fixes (in 4.3.3 and 4.4.2)
+  whose advisories are not yet published, so those will not reopen against this pin.
+- **The development tools move to their latest releases with it**, which clears
+  advisories that no Dependabot alert reports: PyYAML 6.0.5 fixes CVE-2026-142207
+  (only the test suite parses YAML, and only this repository's own workflow files),
+  ruff 0.17.7 drops the 22 advisories in the zip and zstd crates that ruff 0.17.3's
+  binary shipped, and rumdl 0.4.2 drops five (pulldown-cmark, url and serde_json).
+
 ## [0.24.0] - 2026-11-03
 
 ### Added

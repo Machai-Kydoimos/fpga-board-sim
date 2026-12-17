@@ -262,11 +262,13 @@ Three conventions here; only the last one is enforced automatically:
     as **line text**, not whole files, so a document that quotes one as a
     counterexample (this one) stays covered everywhere else. `CHANGELOG.md` and
     the two citation registries are the only whole-file exemptions.
+
 - **VHDL files must be plain ASCII, or UTF-8 without a BOM**, and free of
   decorative Unicode. Some simulator/toolchain front-ends choke on a byte-order
   mark or stray non-ASCII bytes in HDL source, so the launcher's
   `check_vhdl_encoding()` rejects a BOM or any byte > 127 (reporting the
   offending line) before analysis.
+
 - **Every text read/write in Python passes `encoding="utf-8"`.** Omit it and
   Python uses the *locale* default — UTF-8 on Linux and macOS, but **cp1252 on
   Windows** — so the same file yields different text per platform. cp1252
@@ -398,6 +400,7 @@ setup. A few things that matter for contributors:
 
 - **No display needed.** All tests use `SDL_VIDEODRIVER=dummy` so they
   run headlessly in CI and on servers.
+
 - **Randomized order (`pytest-randomly`).** Tests run in a random order
   each session — the seed is printed as `Using --randomly-seed=N` — which
   guards against hidden inter-test coupling (global state leaking across
@@ -409,6 +412,7 @@ setup. A few things that matter for contributors:
   its own pygame `init`/`quit` fixture — use the shared session
   `headless_pygame` in `tests/conftest.py`. A mid-session `pygame.quit()`
   invalidates the cached fonts other modules render with.)
+
 - **Session-file isolation.** `save_session()` / `update_session()` /
   `push_recent()` write the real `~/.fpga_simulator/session.json`. Any test
   that constructs a `ScreenController` or `SettingsDialog` — or otherwise
@@ -421,13 +425,16 @@ setup. A few things that matter for contributors:
 
   `tests/test_controller.py` and `tests/test_settings_dialog.py` do this with
   an autouse fixture; follow that pattern in new test modules.
+
 - **`sim/test_*.py` are headless cocotb suites** (about ten modules: blinky,
   counter_7seg, the embedded-CPU designs, the duty engine, RGB, the native
   scan displays, …), each driven end-to-end by a pytest runner in `tests/`
   and requiring GHDL or NVC. The catalog lives in `CLAUDE.md`'s file table.
+
 - **`tests/` has an `__init__.py`**; `sim/` does not. This matters if
   you add a mypy override — use `"tests.*"` for `tests/` and the bare
   module name (e.g. `"test_blinky"`) for `sim/` files.
+
 - The fast test suite (`-m "not slow"`) must pass with zero failures
   before merge.
 
