@@ -22,6 +22,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ruff 0.17.7 drops the 22 advisories in the zip and zstd crates that ruff 0.17.3's
   binary shipped, and rumdl 0.4.2 drops five (pulldown-cmark, url and serde_json).
 
+### Fixed
+
+- **The install guide sent Intel Mac users to a download that does not exist.** It told
+  them to take the `x86-64` build from the same GHDL release, but GHDL 6 has macOS builds
+  for Apple Silicon only. It now points them to GHDL 5.1.1, the last release with an Intel
+  build. The full test suite passes with 5.1.1 on Linux; it is untested on an Intel Mac.
+
+### Internal
+
+- **CI tests against GHDL 6.1.0**, up from 6.0.0, on Linux, macOS and Windows, and the
+  macOS install instructions move with it. NVC needs no change: CI installs its latest
+  release, which is now 1.23.1.
+
 ## [0.24.0] - 2026-11-03
 
 ### Added

@@ -71,7 +71,7 @@ sudo dnf install ghdl
 **macOS:** download the official release tarball.
 
 ```bash
-ver=6.0.0
+ver=6.1.0
 curl -LO "https://github.com/ghdl/ghdl/releases/download/v$ver/ghdl-llvm-$ver-macos15-aarch64.tar.gz"
 # --strip-components=1: the tarball nests everything under
 # ghdl-llvm-$ver-macos15-aarch64/, and this puts bin/ straight in ~/ghdl.
@@ -91,8 +91,13 @@ ghdl --version
 >
 > On Apple Silicon there is **no GHDL mcode** (its in-memory code generator is
 > x86-only), so the release tarballs for macOS are LLVM / LLVM-JIT builds.
-> Both flavors (and NVC) are CI-tested on macOS arm64. On an Intel Mac,
-> substitute the `x86-64` asset from the same release.
+> Both flavors (and NVC) are CI-tested on macOS arm64.
+>
+> **On an Intel Mac, install GHDL 5.1.1 instead.** GHDL 6 has no build for Intel
+> Macs, and 5.1.1 is the last release that does. In the commands above, set
+> `ver=5.1.1` and change `ghdl-llvm-$ver-macos15-aarch64` to
+> `ghdl-mcode-$ver-macos13-x86_64` everywhere it appears. The simulator's full test
+> suite passes with GHDL 5.1.1 on Linux, but we have not tested it on an Intel Mac.
 >
 > **`brew install nvc` still works**, and on macOS it is now the shorter path —
 > see [Which to install](#which-to-install--recommendations).
