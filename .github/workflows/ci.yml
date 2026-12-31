@@ -136,8 +136,9 @@ jobs:
           version: latest-known
           require-checksums: true
           # Named for the same reason as Lint & type-check's: the amaranth and
-          # litex parsers exec upstream board files, so a re-sync should not
-          # change interpreter when the runner image does.
+          # litex parsers read upstream board files with this interpreter's own
+          # `ast`, so a re-sync should not change interpreter when the runner
+          # image does.
           python-version: "3.12"
       - run: uv sync --group dev
       - run: uv run python scripts/check_board_drift.py
@@ -204,14 +205,14 @@ jobs:
           # Same shape as the LLVM jobs below: keyed on the pinned version +
           # sha256, so a re-pinned asset re-downloads, and a warm cache
           # survives a GitHub-releases CDN blip.
-          key: ghdl-${{ runner.os }}-mcode-6.0.0-30d6a977b8456d140bbafecbbe64b1947a3d92eeae8f5e6d9f528a174f9566e7
-      - name: Install GHDL v6.0.0 (pinned release, matches Windows job)
+          key: ghdl-${{ runner.os }}-mcode-6.1.0-5bd26d92d459fa208fa05507598e4742d3ddd51b4233a756b72eed410dc3e588
+      - name: Install GHDL v6.1.0 (pinned release, matches Windows job)
         if: steps.cache-ghdl.outputs.cache-hit != 'true'
         run: |
-          ver="6.0.0"
+          ver="6.1.0"
           url="https://github.com/ghdl/ghdl/releases/download/v$ver/ghdl-mcode-$ver-ubuntu24.04-x86_64.tar.gz"
           curl -sSL -o ghdl.tar.gz "$url"
-          expected="30d6a977b8456d140bbafecbbe64b1947a3d92eeae8f5e6d9f528a174f9566e7"
+          expected="5bd26d92d459fa208fa05507598e4742d3ddd51b4233a756b72eed410dc3e588"
           actual="$(sha256sum ghdl.tar.gz | cut -d' ' -f1)"
           if [ "$actual" != "$expected" ]; then
             echo "GHDL checksum mismatch: expected $expected, got $actual" >&2
@@ -290,10 +291,10 @@ jobs:
         backend:
           - flavor: llvm
             name: LLVM
-            sha256: e0064cd3d1569e7fca27b186b0d71e80c087de90db4e466ed77dc669a574d8bc
+            sha256: 6e72cc16852b9ebd8b125d5350df29a69a9c28644c986218d87fecf01b8a32b6
           - flavor: llvm-jit
             name: LLVM-JIT
-            sha256: 2250f49e5334885fe9b50597b8f8607304ea3dc6c947489812f9e2a5afa35f23
+            sha256: 66319254b8d379175f04f6a88ccd30e67e33721edff80a677cc4de999fb3371a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -307,8 +308,8 @@ jobs:
           python-version: "3.12"
       - run: uv sync --group dev
       - name: Install GNAT 13 runtime (ghdl1-llvm needs libgnat-13.so)
-        # The v6.0.0 release binaries were built with GNAT 13; ubuntu-24.04 ships
-        # GNAT 14, so the AOT code generator's ghdl1-llvm can't load libgnat-13.so
+        # GHDL's release binaries (6.1.0 included) are built with GNAT 13; ubuntu-24.04
+        # ships GNAT 14, so the AOT code generator's ghdl1-llvm can't load libgnat-13.so
         # without this.  Harmless for llvm-jit (in-memory; no ghdl1-llvm exec).
         run: sudo apt-get update && sudo apt-get install -y libgnat-13
       - name: Cache GHDL ${{ matrix.backend.name }} install
@@ -319,11 +320,11 @@ jobs:
           # Keyed on the pinned version + sha256, so a re-pinned asset re-downloads;
           # a warm cache survives a GitHub-releases CDN blip (so this job is safe to
           # make a required check).
-          key: ghdl-${{ runner.os }}-${{ matrix.backend.flavor }}-6.0.0-${{ matrix.backend.sha256 }}
-      - name: Install GHDL v6.0.0 ${{ matrix.backend.name }} (pinned release)
+          key: ghdl-${{ runner.os }}-${{ matrix.backend.flavor }}-6.1.0-${{ matrix.backend.sha256 }}
+      - name: Install GHDL v6.1.0 ${{ matrix.backend.name }} (pinned release)
         if: steps.cache-ghdl.outputs.cache-hit != 'true'
         run: |
-          ver="6.0.0"
+          ver="6.1.0"
           url="https://github.com/ghdl/ghdl/releases/download/v$ver/ghdl-${{ matrix.backend.flavor }}-$ver-ubuntu24.04-x86_64.tar.gz"
           curl -sSL -o ghdl.tar.gz "$url"
           expected="${{ matrix.backend.sha256 }}"
@@ -344,7 +345,7 @@ jobs:
           SDL_AUDIODRIVER: dummy
         run: uv run pytest
 
-  # macOS + GHDL: v6.0.0 ships no mcode for Apple Silicon (mcode's in-memory
+  # macOS + GHDL: the release has no mcode for Apple Silicon (mcode's in-memory
   # codegen is x86-only), so the mac jobs exercise the two compiled backends —
   # the same pair the U35 picker offers.  The release tarball is self-contained
   # (GNAT runtime + libgcc_s bundled, LLVM statically linked into ghdl1-llvm);
@@ -360,10 +361,10 @@ jobs:
         backend:
           - flavor: llvm
             name: LLVM
-            sha256: 69beb5913a490b5971980bd045af6a63b6f52e861b444fa990bffac436587478
+            sha256: 9defba7b07521294246e0623f63b7c68400c20043522f0521caa11cd55098db0
           - flavor: llvm-jit
             name: LLVM-JIT
-            sha256: c21312d5a0cc5833e6d8690d8c4343e67f4fc32f070c07343816cd11a31c7769
+            sha256: 65e57cd1efe509b124896aa8eef08f3d49748d5d9ca425a199ed47ddc7364966
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -381,11 +382,11 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ~/ghdl
-          key: ghdl-${{ runner.os }}-${{ matrix.backend.flavor }}-6.0.0-${{ matrix.backend.sha256 }}
-      - name: Install GHDL v6.0.0 ${{ matrix.backend.name }} (pinned release)
+          key: ghdl-${{ runner.os }}-${{ matrix.backend.flavor }}-6.1.0-${{ matrix.backend.sha256 }}
+      - name: Install GHDL v6.1.0 ${{ matrix.backend.name }} (pinned release)
         if: steps.cache-ghdl.outputs.cache-hit != 'true'
         run: |
-          ver="6.0.0"
+          ver="6.1.0"
           url="https://github.com/ghdl/ghdl/releases/download/v$ver/ghdl-${{ matrix.backend.flavor }}-$ver-macos15-aarch64.tar.gz"
           curl -sSL -o ghdl.tar.gz "$url"
           expected="${{ matrix.backend.sha256 }}"
@@ -477,15 +478,15 @@ jobs:
           # Same shape as the Linux/macOS jobs: keyed on the pinned version +
           # sha256, so a re-pinned asset re-downloads, and a warm cache
           # survives a GitHub-releases CDN blip.
-          key: ghdl-${{ runner.os }}-mcode-6.0.0-76E160CEEC35834C73ADA6E4E484416D13AED4B64CBC7C74C5CCA53A7EF60E41
+          key: ghdl-${{ runner.os }}-mcode-6.1.0-EE092493CA1BB9C2B1B87FE125F181670E45BCEEDE0ED557851E587952258C43
       - name: Install GHDL
         if: steps.cache-ghdl.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
-          $ver = "6.0.0"
+          $ver = "6.1.0"
           $url = "https://github.com/ghdl/ghdl/releases/download/v$ver/ghdl-mcode-$ver-ucrt64.zip"
           Invoke-WebRequest -Uri $url -OutFile ghdl.zip
-          $expected = "76E160CEEC35834C73ADA6E4E484416D13AED4B64CBC7C74C5CCA53A7EF60E41"
+          $expected = "EE092493CA1BB9C2B1B87FE125F181670E45BCEEDE0ED557851E587952258C43"
           $actual = (Get-FileHash ghdl.zip -Algorithm SHA256).Hash
           if ($actual -ne $expected) { throw "GHDL checksum mismatch: expected $expected, got $actual" }
           Expand-Archive ghdl.zip -DestinationPath C:\ghdl
