@@ -78,7 +78,7 @@ def test_pyproject_declares_pygame_ce():
     assert pygame_deps == ["pygame-ce>=2.5.8"], (
         f"pyproject.toml declares {pygame_deps!r}. Depending on upstream 'pygame' "
         "again would install a different distribution over the same import name; "
-        "and note the two version lines are not comparable -- pygame-ce's latest "
-        "(2.5.8) is numerically lower than upstream's (2.6.1), so a 'pygame-ce>=2.6' "
+        "and note the two version lines are not comparable -- pygame-ce's 2.5.x "
+        "releases are numerically lower than upstream's 2.6.1, so a 'pygame-ce>=2.6' "
         "pin is unsatisfiable."
     )
