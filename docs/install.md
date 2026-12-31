@@ -282,7 +282,7 @@ fpga-sim doctor - Fedora Linux 43 - x86_64
 
   [ ok ] Python         3.11.15 (CPython), within >=3.11,<3.15
   [ ok ] uv             uv 0.12.10
-  [ ok ] pygame-ce      2.5.8 (SDL 2.32.10)
+  [ ok ] pygame-ce      2.5.9 (SDL 2.32.10)
   [ ok ] cocotb         2.1.0
   [ ok ] Boards         441 definitions in 4 sources
   [ ok ] Profile        writable: /home/you/.fpga_simulator
@@ -348,8 +348,8 @@ So with pip, uninstall `pygame` *first*, then install `pygame-ce`. To repair an
 environment already in that state, uninstall both and reinstall `pygame-ce`.
 `tests/test_pygame_distribution.py` fails loudly if both are ever installed at once.
 
-Version numbers are **not** comparable across the two: pygame-ce's latest (2.5.8) is
-numerically lower than upstream pygame's (2.6.1) because they are independent
+Version numbers are **not** comparable across the two: pygame-ce's 2.5.x releases are
+numerically lower than upstream pygame's 2.6.1 because they are independent
 version lines — a `pygame-ce>=2.6` pin is unsatisfiable.
 
 ## Troubleshooting

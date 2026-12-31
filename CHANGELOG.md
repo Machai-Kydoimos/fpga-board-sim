@@ -6,8 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **pygame-ce 2.5.9** replaces 2.5.8. Its newer text library, SDL_ttf 2.25, smooths the
+  edges of letters slightly differently: under half a percent of a screen's pixels change,
+  and no text or widget changes size or position. A plain `uv sync` also takes packaging
+  26.4 and Pygments 2.21.1, which cocotb brings in through pytest. The other twelve
+  packages that move are development tools and what they pull in.
+
 ### Security
 
+- **Fifteen published advisories cleared that Dependabot never reported** (1 high, 5
+  medium, 9 low), because they are not in GitHub's advisory database: only the projects'
+  own pages list them. They leave with rumdl 0.4.2 → 0.4.5, virtualenv 21.14.13 → 21.19.0,
+  python-discovery 1.6.4 → 1.9.16 and platformdirs 4.13.5 → 4.16.0. The high one is
+  rumdl's (GHSA-295v-wm9h-qg3w): a repository's own settings or symlinks could make
+  `rumdl check` delete or overwrite files outside it. This repository does neither, so
+  the exposure was running the linter on somebody else's checkout, such as a pull
+  request. All four are development tools that a plain `uv sync` does not install.
 - **All 30 open Dependabot alerts fixed** (5 medium, 25 low) by moving filelock
   4.2.4 → 4.6.1. filelock is a development dependency that arrives only through
   pre-commit, via virtualenv and python-discovery. Nothing under `src/` or `sim/`
@@ -15,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   builds an environment that would use it, and a plain `uv sync` has not installed it
   since 0.23.0. Every advisory also needs a second local account that can write to the
   lock's directory. 4.6.1 includes three later filelock fixes (in 4.3.3 and 4.4.2)
-  whose advisories are not yet published, so those will not reopen against this pin.
+  whose advisories came out afterwards, so those will not reopen against this pin.
 - **The development tools move to their latest releases with it**, which clears
   advisories that no Dependabot alert reports: PyYAML 6.0.5 fixes CVE-2026-142207
   (only the test suite parses YAML, and only this repository's own workflow files),
